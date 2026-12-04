@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hospitales</title>
+<meta name="description" content="Registro sencillo de pacientes de hospital · Dr. Rafael C. Dickson Traverso">
+<meta name="theme-color" content="#f3f6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1620" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hospitales">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+/* Colores de marca: azul oscuro #1B5A85, azul claro #1A9FD9, gris #8E939B (mismos que CONSULTA MÉDICA) */
+:root{
+  --bg:#f3f6f9; --surface:#ffffff; --sunken:#e7edf3; --line:#d2dbe4;
+  --fg:#14283a; --muted:#626a74; --accent:#1b5a85; --accent-fg:#ffffff; --accent-soft:#e0eff8; --accent2:#1a9fd9;
+  --ok:#2c7a3f; --ok-soft:#e0f0e3; --warn:#9a5b00; --warn-soft:#fbecd4; --bad:#b3261e; --bad-soft:#fbe3e0; --info:#2b5c9e; --info-soft:#e1eaf7;
+  --body:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --r:10px;
+  --pl1:#6a4cc2; --pl2:#c56a12; --plx:#6b7480;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0d1620; --surface:#14202c; --sunken:#1b2a38; --line:#2a3b4c;
+  --fg:#e2eaf1; --muted:#97a0aa; --accent:#4fb3e6; --accent-fg:#06192a; --accent-soft:#16344a; --accent2:#4fb3e6;
+  --ok:#7cc98c; --ok-soft:#1c3324; --warn:#e8b25c; --warn-soft:#3a2c14; --bad:#f08a80; --bad-soft:#3d1d1a; --info:#8db4ea; --info-soft:#1b2a40;
+  --pl1:#a991f0; --pl2:#f0a35a; --plx:#9aa3ad;
+  color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--fg);margin:0}
+body{font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;
+  padding:0 max(14px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+h1,h2,h3{font-weight:600;margin:0;line-height:1.2;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.muted{color:var(--muted)}
+.wrap{max-width:760px;margin:0 auto}
+
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top) + 10px) 0 10px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.brand img{height:42px;width:auto;display:block}
+.brand .logo-d{display:none}
+@media (prefers-color-scheme: dark){.brand .logo-l{display:none}.brand .logo-d{display:block}}
+.status{font-size:12px;display:flex;align-items:center;gap:6px;color:var(--muted);text-align:right}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.dot.warn{background:var(--warn)}
+
+.banner{margin-top:12px;padding:10px 14px;border-radius:var(--r);background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-size:14.5px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:9px 14px;min-height:42px;border-radius:8px;cursor:pointer;font-weight:500;font-size:15px;white-space:nowrap;color:var(--fg);text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.danger{color:var(--bad)}
+.btn.danger[data-armed]{background:var(--bad);color:var(--surface);border-color:var(--bad)}
+.btn.sm{padding:5px 11px;min-height:36px;font-size:14px}
+.btn:disabled{opacity:.6}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.head{margin-top:14px;padding:14px;display:grid;gap:12px}
+.head h2{font-size:20px}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
+.filters::-webkit-scrollbar{display:none}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.stats{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.stats b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+.list{margin-top:12px;display:grid;gap:10px}
+.entry{border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;display:grid;gap:7px;background:var(--surface)}
+.entry.st{border-left:4px solid var(--st,var(--line))}
+.st-Programada{--st:var(--info)} .st-Realizada{--st:var(--ok)}
+.entry-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.entry-top .ttl{font-weight:600;font-size:17px;margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.when{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.body{white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.info{background:var(--info-soft);color:var(--info)}
+.pl1{--pl:var(--pl1)} .pl2{--pl:var(--pl2)} .plx{--pl:var(--plx)}
+.ptag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--pl);background:color-mix(in srgb,var(--pl) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--pl) 30%,transparent);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.ptag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pl)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--accent);text-decoration:none}
+.chip b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.empty{padding:30px 18px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--fg);font-size:19px;margin-bottom:6px}
+
+.backup{margin-top:14px;display:grid;gap:12px}
+.backup section{padding:16px;display:grid;gap:10px}
+.backup h3{font-size:18px}
+.backup p{margin:0}
+.backup ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+
+/* Formulario */
+dialog{border:0;padding:0;background:var(--surface);color:var(--fg);width:100%;max-width:640px;max-height:100%;height:100%;margin:0 auto;border-radius:0}
+@media (min-width:700px){dialog{height:auto;max-height:calc(100vh - 40px);margin:auto;border-radius:14px;border:1px solid var(--line)}}
+dialog::backdrop{background:rgb(10 22 36 / .45)}
+dialog form{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;max-height:inherit}
+.dh{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media (min-width:700px){.dh{padding-top:12px}}
+.dh h2{font-size:19px}
+.db{padding:14px 16px;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.df{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.df .btn{flex:1}
+.fld{display:grid;gap:4px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld label,.fld .lbl{font-size:13.5px;font-weight:500;color:var(--muted)}
+.fld input,.fld select,.fld textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:44px}
+.fld input[type=date],.fld input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
+.fld textarea{min-height:84px;resize:vertical}
+.req{color:var(--bad)}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.place{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:11px 12px;cursor:pointer;background:var(--bg);font-weight:500;font-size:15px}
+.place:has(input:checked){border-color:var(--accent2);background:var(--accent-soft)}
+.place input{margin:0;accent-color:var(--accent);width:18px;height:18px}
+.place span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pl,var(--plx));margin-right:7px;vertical-align:1px}
+.err{grid-column:1/-1;color:var(--bad);font-size:14.5px}
+
+/* Barra inferior */
+.bnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));box-shadow:0 -2px 10px rgb(0 0 0 / .06)}
+.bnav button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--muted);padding:5px 0;cursor:pointer}
+.bnav button[aria-current="true"]{color:var(--accent)}
+.bnav svg{width:22px;height:22px}
+.bnav .plus .c{width:50px;height:50px;margin-top:-22px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;box-shadow:0 3px 8px rgb(0 0 0 / .22)}
+.bnav .plus .t{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14.5px;z-index:30;max-width:calc(100vw - 32px);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img class="logo-l" src="icons/logo-light.png" alt="Dr. Rafael C. Dickson Traverso · Cirugía general y laparoscópica">
+      <img class="logo-d" src="icons/logo-dark.png" alt="Dr. Rafael C. Dickson Traverso · Cirugía general y laparoscópica">
+    </div>
+    <div class="status" id="status"></div>
+  </header>
+  <div id="banner"></div>
+  <main id="main"></main>
+</div>
+<nav class="bnav" id="bnav" aria-label="Menú"></nav>
+<dialog id="dlg"></dialog>
+<input id="imp" type="file" accept="application/json,.json" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+"use strict";
+/* ============================================================
+   HOSPITALES · versión iPhone de la sección "Hospitales" de CONSULTA MÉDICA.
+   Los datos viven SOLO en este dispositivo (localStorage). Nada se envía a ningún servidor.
+   El respaldo usa el mismo formato que la app general (app:"registro-quirurgico", colección "hospital"),
+   así que se puede importar allí con Respaldo → Importar: une por id, sin borrar nada.
+   ============================================================ */
+const KEY = "hospitales-iphone:v1";
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, "0");
+const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => isoDay(new Date());
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDate = iso => { if (!iso) return "—"; const d = new Date(iso + "T12:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("es", {day:"2-digit", month:"short", year:"numeric"}); };
+const fmtWhen = iso => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleString("es", {day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}); };
+const fold = v => String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/* Mismos lugares y colores que la app general (Central violeta, Yamasá naranja) */
+const LUGARES = ["Clínica Gómez Patiño","Hospital Central","Hospital de Yamasá"];
+const HOSPITALES = ["Hospital Central","Hospital de Yamasá"];
+const plCls = l => { const i = LUGARES.indexOf(l); return i < 1 ? "plx" : "pl" + i; };
+const corto = l => ({"Hospital Central":"Central","Hospital de Yamasá":"Yamasá"})[l] || l;
+const ptag = l => l ? `<span class="ptag ${plCls(l)}">${esc(l)}</span>` : "";
+
+const ICON = {
+  lista:'<path d="M4 21V5h10v16M14 9h6v12M2 21h20M8 9h2M8 13h2M8 17h2M9 3v4M7 5h4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  respaldo:'<path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/>',
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* Campos idénticos a F.hosp de la app general */
+const CAMPOS = [
+  ["nombre","Nombre del paciente","text",{req:1, wide:1, auto:"name"}],
+  ["edad","Edad","number"], ["sexo","Sexo","select",["","Femenino","Masculino"]],
+  ["expediente","N.º de expediente / récord","text"], ["telefono","Teléfono","tel"],
+  ["hospital","Hospital","place",{req:1, wide:1}],
+  ["fecha","Fecha","date",{req:1}], ["hora","Hora","time"],
+  ["diagnostico","Diagnóstico","text",{wide:1}],
+  ["procedimiento","Cirugía / procedimiento","text",{wide:1, ph:"Déjalo vacío si el paciente aún no tiene cirugía"}],
+  ["notas","Notas","textarea",{wide:1}],
+];
+
+/* ---------- Estado y almacenamiento local ---------- */
+const S = { hosp:[], eliminados:[], ultimoRespaldo:null, view:"lista", hf:"", hq:"", ok:true };
+function load(){
+  try { const j = JSON.parse(localStorage.getItem(KEY) || "{}"); S.hosp = Array.isArray(j.hosp) ? j.hosp : []; S.eliminados = Array.isArray(j.eliminados) ? j.eliminados : []; S.ultimoRespaldo = j.ultimoRespaldo || null; S.hf = j.hf || ""; }
+  catch { S.ok = false; }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({hosp:S.hosp, eliminados:S.eliminados, ultimoRespaldo:S.ultimoRespaldo, hf:S.hf})); S.ok = true; return true; }
+  catch { S.ok = false; toast("No se pudo guardar en el iPhone. Exporta un respaldo ahora."); return false; }
+}
+function putHosp(h){
+  h.actualizado = new Date().toISOString();
+  const i = S.hosp.findIndex(x => x.id === h.id); i < 0 ? S.hosp.push(h) : S.hosp[i] = h;
+  save(); render();
+}
+function delHosp(id){
+  const h = S.hosp.find(x => x.id === id);
+  S.hosp = S.hosp.filter(x => x.id !== id);
+  if (h) S.eliminados.push({id, nombre:h.nombre, fecha:h.fecha, eliminado:new Date().toISOString()});
+  save(); render();
+}
+/* Registros nuevos o cambiados desde el último respaldo */
+const pendientes = () => S.hosp.filter(h => !S.ultimoRespaldo || (h.actualizado || h.creado || "") > S.ultimoRespaldo).length;
+
+/* ---------- Render ---------- */
+function render(){
+  const pen = pendientes();
+  $("#status").innerHTML = S.ok ? `<span class="dot"></span><span>Guardado<br>en este iPhone</span>` : `<span class="dot warn"></span><span>Sin guardar</span>`;
+  const viejo = S.ultimoRespaldo && (Date.now() - new Date(S.ultimoRespaldo)) > 7 * 864e5;
+  $("#banner").innerHTML = S.view === "lista" && pen && (!S.ultimoRespaldo || viejo || pen >= 10)
+    ? `<div class="banner"><span>${pen} ${pen === 1 ? "registro sin exportar" : "registros sin exportar"} a la app general.</span><button class="btn sm" data-act="view" data-v="respaldo">Exportar</button></div>` : "";
+  $("#bnav").innerHTML = `<button data-act="view" data-v="lista" aria-current="${S.view==="lista"}">${ico("lista")}<span>Pacientes</span></button>`
+    + `<button class="plus" data-act="new"><span class="c">${ico("plus")}</span><span class="t">Agregar</span></button>`
+    + `<button data-act="view" data-v="respaldo" aria-current="${S.view==="respaldo"}">${ico("respaldo")}<span>Exportar</span></button>`;
+  $("#main").innerHTML = S.view === "respaldo" ? renderBackup() : renderLista();
+  if (renderLista.focus) { const q = $("#hq"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } renderLista.focus = false; }
+}
+
+function renderLista(){
+  const q = fold(S.hq);
+  const list = S.hosp.filter(h => (!S.hf || h.hospital === S.hf) && (!q || [h.nombre, h.expediente, h.procedimiento, h.diagnostico, h.telefono].some(v => fold(v).includes(q))))
+    .sort((a,b) => ((b.fecha||"") + (b.hora||"")).localeCompare((a.fecha||"") + (a.hora||"")));
+  const t = today(), mes = t.slice(0, 7);
+  const cnt = n => S.hosp.filter(h => !n || h.hospital === n).length;
+  const prog = S.hosp.filter(h => h.procedimiento && (h.estado || "Programada") === "Programada").length;
+  const opMes = S.hosp.filter(h => h.procedimiento && h.estado === "Realizada" && (h.fecha || "").startsWith(mes)).length;
+  const filt = [["", "Todos"], ...HOSPITALES.map(x => [x, corto(x)])];
+  return `<section class="card head">
+      <div class="row" style="justify-content:space-between"><h2>Pacientes de hospitales</h2></div>
+      <div class="filters">${filt.map(([v, l]) => `<button class="btn sm ${S.hf === v ? "primary" : ""}" data-act="hf" data-v="${esc(v)}">${v && S.hf !== v ? `<span class="ptag ${plCls(v)}" style="border:0;background:none;padding:0">${esc(l)}</span>` : esc(l)} · ${cnt(v)}</button>`).join("")}</div>
+      <input id="hq" class="search" type="search" placeholder="Buscar nombre, expediente o procedimiento" value="${esc(S.hq)}" autocomplete="off" enterkeyhint="search">
+      <div class="stats"><span>Programadas: <b>${prog}</b></span><span>Operados este mes: <b>${opMes}</b></span></div>
+    </section>
+    <section class="list">${list.length ? list.map(h => { const cx = !!h.procedimiento, est = h.estado || "Programada"; return `<article class="entry ${cx ? "st st-" + esc(est) : ""}">
+        <div class="entry-top"><span class="ttl">${esc(h.nombre)}</span><span class="when">${fmtDate(h.fecha)}${h.hora ? " · " + esc(h.hora) : ""}</span>${cx ? `<span class="pill ${est === "Realizada" ? "ok" : "info"}">${esc(est)}</span>${est === "Programada" && h.fecha < t ? `<span class="pill warn">Vencida</span>` : ""}` : `<span class="pill">Sin cirugía</span>`}</div>
+        <div class="row">${ptag(h.hospital)}<span class="muted" style="font-size:14px">${[h.edad ? h.edad + " años" : "", h.sexo, h.expediente ? "Exp. " + h.expediente : ""].filter(Boolean).map(esc).join(" · ")}</span>${h.telefono ? `<a class="chip" href="tel:${esc(String(h.telefono).replace(/[^\d+]/g, ""))}"><b>Tel.</b>${esc(h.telefono)}</a>` : ""}</div>
+        ${cx || h.diagnostico ? `<div>${cx ? `<b>${esc(h.procedimiento)}</b>` : ""}${h.diagnostico ? `<span class="muted">${cx ? " · " : ""}${esc(h.diagnostico)}</span>` : ""}</div>` : ""}
+        ${h.notas ? `<div class="body muted">${esc(h.notas)}</div>` : ""}
+        <div class="acts">${cx && est === "Programada" ? `<button class="btn sm primary" data-act="done" data-id="${esc(h.id)}">✓ Realizada</button>` : ""}<button class="btn sm" data-act="edit" data-id="${esc(h.id)}">Editar</button><button class="btn sm danger" data-act="del" data-id="${esc(h.id)}">Eliminar</button></div>
+      </article>`; }).join("") : `<div class="card empty">${S.hosp.length ? "Nada coincide con el filtro." : `<h3>Aún no hay pacientes</h3>Toca <b>Agregar</b> para registrar tu primer paciente del Hospital Central o del Hospital de Yamasá.`}</div>`}</section>`;
+}
+
+function renderBackup(){
+  const pen = pendientes();
+  return `<div class="backup">
+    <section class="card">
+      <h3>Exportar para la app general</h3>
+      <p>${S.hosp.length} ${S.hosp.length === 1 ? "paciente guardado" : "pacientes guardados"} en este iPhone. ${S.ultimoRespaldo ? `Último respaldo: <b>${fmtWhen(S.ultimoRespaldo)}</b>${pen ? ` · <b>${pen}</b> ${pen === 1 ? "cambio nuevo" : "cambios nuevos"} desde entonces.` : " · sin cambios desde entonces."}` : "Aún no has exportado ningún respaldo."}</p>
+      <div class="row"><button class="btn primary" data-act="export" ${S.hosp.length ? "" : "disabled"}>Exportar respaldo (.json)</button></div>
+      <ol>
+        <li>Toca <b>Exportar</b> y elige <b>Guardar en Archivos</b> (o envíatelo por AirDrop o correo).</li>
+        <li>En CONSULTA MÉDICA, ve a <b>Respaldo → Importar</b> y elige ese archivo.</li>
+        <li>Los pacientes se agregan a la sección Hospitales y sus cirugías salen en la Agenda. Importar dos veces el mismo archivo no crea duplicados.</li>
+      </ol>
+      <p class="note">El archivo lleva todos los pacientes de este iPhone, no solo los nuevos. Es seguro: la app general los reconoce por su identificador y actualiza los que ya tenía.</p>
+    </section>
+    ${S.eliminados.length ? `<section class="card">
+      <h3>Eliminados aquí</h3>
+      <p class="note">Al importar, la app general no borra nada. Si alguno de estos ya estaba en la app general, elimínalo allí a mano:</p>
+      <ul style="margin:0;padding-left:20px">${S.eliminados.slice(-15).reverse().map(e => `<li>${esc(e.nombre)} <span class="muted">· ${fmtDate(e.fecha)}</span></li>`).join("")}</ul>
+      <div class="row"><button class="btn sm" data-act="clear-del">Vaciar esta lista</button></div>
+    </section>` : ""}
+    <section class="card">
+      <h3>Importar respaldo</h3>
+      <p>Para pasar los datos a otro iPhone o recuperarlos. Acepta respaldos de esta app y de CONSULTA MÉDICA (solo toma la sección Hospitales). Une los registros: no borra nada.</p>
+      <div class="row"><button class="btn" data-act="import">Elegir archivo…</button></div>
+    </section>
+    <section class="card">
+      <h3>Dónde están tus datos</h3>
+      <p class="note">Todo queda guardado solo en este iPhone, dentro de la app. No se envía a ningún servidor ni a GitHub. Si borras la app de la pantalla de inicio, se borran también los datos, así que exporta con frecuencia.</p>
+    </section>
+  </div>`;
+}
+
+/* ---------- Formulario ---------- */
+let editId = null;
+function openForm(h){
+  editId = h ? h.id : null;
+  const d = h || {fecha: today(), hora: "", hospital: S.hf || ""};
+  const fld = ([k, label, type, opt]) => {
+    const o = Array.isArray(opt) ? {} : (opt || {}), id = `f_${k}`, v = d[k] ?? "";
+    const lab = `<label for="${id}">${label}${o.req ? ' <span class="req">*</span>' : ""}</label>`;
+    if (type === "place") return `<div class="fld wide"><span class="lbl">${label} <span class="req">*</span></span><div class="places" role="radiogroup">${HOSPITALES.map(x => `<label class="place ${plCls(x)}"><input type="radio" name="${k}" value="${esc(x)}" ${x === v ? "checked" : ""}><span>${esc(corto(x))}</span></label>`).join("")}</div></div>`;
+    let input;
+    if (type === "select") input = `<select id="${id}" name="${k}">${opt.map(x => `<option ${x === v ? "selected" : ""} value="${esc(x)}">${esc(x || "—")}</option>`).join("")}</select>`;
+    else if (type === "textarea") input = `<textarea id="${id}" name="${k}" rows="3">${esc(v)}</textarea>`;
+    else input = `<input id="${id}" name="${k}" type="${type}" value="${esc(v)}" placeholder="${esc(o.ph || "")}" ${type === "number" ? 'min="0" max="120" inputmode="numeric"' : ""} ${type === "tel" ? 'inputmode="tel"' : ""} ${type === "text" ? 'autocapitalize="sentences"' : ""} autocomplete="off">`;
+    return `<div class="fld ${o.wide ? "wide" : ""}">${lab}${input}</div>`;
+  };
+  const dlg = $("#dlg");
+  dlg.innerHTML = `<form id="frm" novalidate>
+    <div class="dh"><h2>${h ? "Editar paciente" : "Nuevo paciente de hospital"}</h2><button type="button" class="btn ghost sm" data-act="close">Cerrar</button></div>
+    <div class="db">${CAMPOS.map(fld).join("")}<div class="err" id="ferr" hidden></div></div>
+    <div class="df"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Guardar</button></div>
+  </form>`;
+  dlg.showModal();
+  if (!h) setTimeout(() => $("#f_nombre")?.focus(), 50);
+}
+function submitForm(e){
+  e.preventDefault();
+  const fm = e.target, err = $("#ferr"), vals = {};
+  for (const [k, label, type, opt] of CAMPOS) {
+    let v;
+    if (type === "place") v = fm.querySelector(`input[name="${k}"]:checked`)?.value || "";
+    else v = (fm.elements[k]?.value ?? "").trim();
+    if (!Array.isArray(opt) && opt?.req && !v) { err.textContent = type === "place" ? "Elige el hospital." : `Completa el campo “${label}”.`; err.hidden = false; fm.elements[k]?.focus?.(); return; }
+    vals[k] = v;
+  }
+  const now = new Date().toISOString();
+  if (editId) {
+    const old = S.hosp.find(x => x.id === editId) || {};
+    const next = {...old, ...vals};
+    if (!vals.procedimiento) { delete next.estado; delete next.realizada; }
+    else if (!next.estado) next.estado = "Programada";
+    putHosp(next); toast("Paciente actualizado");
+  } else {
+    putHosp({id: uid("h"), ...vals, ...(vals.procedimiento ? {estado: "Programada"} : {}), creado: now, origen: "iphone"});
+    toast("Paciente agregado");
+  }
+  if (vals.hospital) S.hf = S.hf && S.hf !== vals.hospital ? "" : S.hf;
+  $("#dlg").close(); render();
+}
+
+/* ---------- Respaldo (mismo formato que CONSULTA MÉDICA) ---------- */
+async function exportar(btn){
+  const ts = new Date();
+  const payload = JSON.stringify({app:"registro-quirurgico", version:1, origen:"hospitales-iphone", exportado:ts.toISOString(),
+    pacientes:[], citas:[], hospital:S.hosp}, null, 2);
+  const name = `hospitales-${today()}-${nowHM().replace(":", "")}.json`;
+  const file = new File([payload], name, {type:"application/json"});
+  let ok = false;
+  btn.disabled = true;
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file], title:"Respaldo Hospitales"});
+      ok = true;
+    } else {
+      const url = URL.createObjectURL(file), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000); ok = true;
+    }
+  } catch (e) { if (e?.name !== "AbortError") toast("No se pudo exportar. Inténtalo de nuevo."); }
+  btn.disabled = false;
+  if (ok) { S.ultimoRespaldo = ts.toISOString(); save(); render(); toast(`Respaldo exportado: ${S.hosp.length} pacientes`); }
+}
+async function importar(file){
+  try {
+    const j = JSON.parse(await file.text());
+    const arr = Array.isArray(j.hospital) ? j.hospital : null;
+    if (!arr) throw new Error("formato");
+    let nuevos = 0, act = 0;
+    for (const h of arr) {
+      if (!h || !h.id || !h.nombre) continue;
+      const i = S.hosp.findIndex(x => x.id === h.id);
+      if (i < 0) { S.hosp.push(h); nuevos++; }
+      else if ((h.actualizado || "") > (S.hosp[i].actualizado || "")) { S.hosp[i] = h; act++; }
+    }
+    save(); render();
+    toast(nuevos || act ? `Importados: ${nuevos} nuevos, ${act} actualizados` : "No había nada nuevo en ese archivo");
+  } catch (e) { toast(e?.message === "formato" || e instanceof SyntaxError ? "Ese archivo no es un respaldo válido." : "No se pudo leer el archivo."); }
+}
+
+/* ---------- Utilidades UI ---------- */
+let toastT;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+function armed(btn){ if (btn.dataset.armed) return true; btn.dataset.armed = "1"; const old = btn.textContent; btn.textContent = "¿Confirmar? Eliminar"; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = old; } }, 4000); return false; }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id;
+  switch (b.dataset.act) {
+    case "view": S.view = b.dataset.v; render(); window.scrollTo({top:0}); break;
+    case "new": openForm(null); break;
+    case "edit": openForm(S.hosp.find(x => x.id === id)); break;
+    case "del": if (armed(b)) { delHosp(id); toast("Eliminado"); } break;
+    case "done": { const h = S.hosp.find(x => x.id === id); if (h) { putHosp({...h, estado:"Realizada", realizada:new Date().toISOString()}); toast(`Realizada: ${h.procedimiento}`); } break; }
+    case "hf": S.hf = b.dataset.v; save(); render(); break;
+    case "close": $("#dlg").close(); break;
+    case "export": exportar(b); break;
+    case "import": $("#imp").click(); break;
+    case "clear-del": S.eliminados = []; save(); render(); break;
+  }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "hq") { S.hq = e.target.value; renderLista.focus = true; render(); }
+  if (e.target.closest("#frm")) { const fe = $("#ferr"); if (fe) fe.hidden = true; }
+});
+document.addEventListener("change", e => { if (e.target.id === "imp" && e.target.files[0]) { importar(e.target.files[0]); e.target.value = ""; } });
+document.addEventListener("submit", e => { if (e.target.id === "frm") submitForm(e); });
+window.addEventListener("storage", e => { if (e.key === KEY) { load(); render(); } });
+
+load(); render();
+/* Pide al sistema que no borre estos datos por falta de espacio */
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+/* Funciona sin conexión */
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
